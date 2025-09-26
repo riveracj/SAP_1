@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<!-- SAP-1 Simulator - Modern UI -->
+<!-- A web-based emulator for the Simple As Possible computer architecture -->
+<html lang="en">
+  <head>
+    <script src="jquery/jquery-3.7.1.min.js"></script>
+    <script src="bootstrap/bootstrap.bundle.min.js"></script>
+    <script src="sweetalert2/sweetalert.min.js"></script>
+
+    <link href="bootstrap/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="sap1-style-1.0.1.css" />
+    <link rel="stylesheet" href="sap1-style-font-1.0.1.css" />
+    
+    <style>
+      .signal-highlight {
+        background-color: #ffeb3b !important;
+        color: #000 !important;
+        font-weight: bold !important;
+        border-radius: 3px !important;
+        padding: 2px 4px !important;
+        animation: pulse 1s infinite alternate !important;
+      }
+      
+      @keyframes pulse {
+        0% { background-color: #ffeb3b; }
+        100% { background-color: #ffc107; }
+      }
+    </style>
+
+    <script src="sap1-1.0.1-classes.js"></script>
+    <script src="sap1-1.0.1.js"></script>
+    
+    <meta charset="UTF-8" />
+    <title>SAP-1 Modern Emulator</title>
+    <link rel="icon" href="resources/sap-1-logo.ico" type="image/x-icon" />
+    
+    <style>
+      :root {
+        --primary-color: #2563eb;
+        --secondary-color: #64748b;
+        --accent-color: #f59e0b;
+        --success-color: #10b981;
+        --danger-color: #ef4444;
+        --dark-bg: #0f172a;
+        --card-bg: #1e293b;
+        --border-color: #334155;
+        --text-light: #f1f5f9;
+        --text-muted: #94a3b8;
+      }
+
+      body {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: var(--text-light);
+        font-family: 'Poppins', sans-serif;
+        min-height: 100vh;
+      }
+
+      .modern-header {
+        background: linear-gradient(90deg, var(--primary-color) 0%, var(--accent-color) 100%);
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        border-bottom: 3px solid var(--accent-color);
+      }
+
+      .modern-card {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+      }
+
+      .modern-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+      }
+
+      .control-panel {
+        background: linear-gradient(135deg, var(--card-bg) 0%, #334155 100%);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 15px;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      }
+
+      .memory-panel {
+        background: linear-gradient(135deg, var(--card-bg) 0%, #334155 100%);
+        border-radius: 12px;
+        padding: 12px;
+        height: fit-content;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      }
+
+      .btn-modern {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #3b82f6 100%);
+        border: none;
+        border-radius: 8px;
+        color: white;
+        font-weight: 600;
+        padding: 12px 20px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+      }
+
+      .btn-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+        color: white;
+      }
+
+      .btn-modern:disabled {
+        background: var(--secondary-color);
+        transform: none;
+        box-shadow: none;
+      }
+
+      .btn-danger-modern {
+        background: linear-gradient(135deg, var(--danger-color) 0%, #f87171 100%);
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+      }
+
+      .btn-danger-modern:hover {
+        box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+      }
+
+      .btn-success-modern {
+        background: linear-gradient(135deg, var(--success-color) 0%, #34d399 100%);
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+      }
+
+      .btn-success-modern:hover {
+        box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+      }
+
+      .btn-warning-modern {
+        background: linear-gradient(135deg, var(--accent-color) 0%, #fbbf24 100%);
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+      }
+
+      .btn-warning-modern:hover {
+        box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+      }
+
+      .signal-display {
+        background: linear-gradient(135deg, var(--accent-color) 0%, #fbbf24 100%);
+        color: var(--dark-bg);
+        font-weight: bold;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+      }
+
+      .table-modern {
+        background: var(--card-bg);
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      }
+
+      .table-modern thead {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #3b82f6 100%);
+        color: white;
+      }
+
+      .table-modern tbody tr {
+        border-bottom: 1px solid var(--border-color);
+        transition: background-color 0.2s ease;
+      }
+
+      .table-modern tbody tr:hover {
+        background-color: rgba(37, 99, 235, 0.1);
+      }
+
+      .table-modern tbody tr.bg-selected {
+        background: linear-gradient(135deg, var(--success-color) 0%, #34d399 100%);
+        color: white;
+      }
+
+      .table-modern tbody tr.bg-secondary-selected {
+        background: linear-gradient(135deg, var(--accent-color) 0%, #fbbf24 100%);
+        color: var(--dark-bg);
+      }
+
+      .control-signals {
+        background: var(--dark-bg);
+        border-radius: 12px;
+        padding: 12px;
+        margin-top: 15px;
+        position: relative;
+        z-index: 10;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        border: 1px solid var(--border-color);
+        width: fit-content;
+        min-width: 100%;
+      }
+
+      .signal-item {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 6px 12px;
+        margin: 3px;
+        display: inline-block;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      .signal-item.bg-highlight {
+        background: linear-gradient(135deg, var(--accent-color) 0%, #fbbf24 100%);
+        color: var(--dark-bg);
+        border-color: var(--accent-color);
+        transform: scale(1.05);
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+      }
+
+      .architecture-container {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 15px;
+        margin-top: 15px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        position: relative;
+        z-index: 5;
+        border: 1px solid var(--border-color);
+        width: fit-content;
+        min-width: 100%;
+      }
+
+      .component-card {
+        background: linear-gradient(135deg, var(--dark-bg) 0%, #334155 100%);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 10px;
+        margin: 8px;
+        text-align: center;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .component-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        transition: left 0.5s ease;
+      }
+
+      .component-card:hover::before {
+        left: 100%;
+      }
+
+      .component-card:hover {
+        border-color: var(--primary-color);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(37, 99, 235, 0.3);
+      }
+
+      .component-input {
+        background: var(--card-bg);
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--text-light);
+        font-weight: bold;
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      .component-input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        outline: none;
+      }
+
+      .component-input.bg-highlight {
+        background: linear-gradient(135deg, var(--accent-color) 0%, #fbbf24 100%);
+        color: var(--dark-bg);
+        border-color: var(--accent-color);
+        animation: pulse 1s infinite;
+      }
+
+      @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+      }
+
+      .arrow-connector {
+        background: var(--border-color);
+        border-radius: 4px;
+        padding: 8px;
+        margin: 4px;
+        display: inline-block;
+        transition: all 0.3s ease;
+        font-weight: 600;
+      }
+
+      .arrow-connector.bg-highlight {
+        background: linear-gradient(135deg, var(--accent-color) 0%, #fbbf24 100%);
+        color: var(--dark-bg);
+        transform: scale(1.1);
+        box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+      }
+
+      .modal-modern .modal-content {
+        background: var(--card-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      }
+
+      .modal-modern .modal-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #3b82f6 100%);
+        border-bottom: 1px solid var(--border-color);
+        border-radius: 16px 16px 0 0;
+      }
+
+      .modal-modern .modal-body {
+        background: var(--card-bg);
+      }
+
+      .modal-modern .modal-footer {
+        background: var(--card-bg);
+        border-top: 1px solid var(--border-color);
+        border-radius: 0 0 16px 16px;
+      }
+
+      .form-control-modern {
+        background: var(--card-bg);
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        color: var(--text-light);
+        transition: all 0.3s ease;
+      }
+
+      .form-control-modern:focus {
+        background: var(--card-bg);
+        border-color: var(--primary-color);
+        color: var(--text-light);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+      }
+
+      .invalid-instruction {
+        background-color: rgba(239, 68, 68, 0.2) !important;
+        border-color: var(--danger-color) !important;
+        animation: shake 0.5s ease-in-out;
+      }
+
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+      }
+
+      .status-indicator {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 8px;
+        animation: blink 2s infinite;
+      }
+
+      .status-running { background-color: var(--success-color); }
+      .status-stopped { background-color: var(--danger-color); }
+      .status-paused { background-color: var(--accent-color); }
+
+      @keyframes blink {
+        0%, 50% { opacity: 1; }
+        51%, 100% { opacity: 0.3; }
+      }
+
+      .floating-action {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 1000;
+      }
+
+      .glass-effect {
+        backdrop-filter: blur(10px);
+        background: rgba(30, 41, 59, 0.8);
+      }
+
+      .main-container {
+        background: linear-gradient(135deg, var(--card-bg) 0%, #334155 100%);
+        border: 2px solid var(--border-color);
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(20px);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .main-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-color) 0%, var(--accent-color) 50%, var(--success-color) 100%);
+        border-radius: 20px 20px 0 0;
+      }
+
+      .main-container::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(37, 99, 235, 0.1) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+        pointer-events: none;
+      }
+
+      @keyframes rotate {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      .sub-content {
+        position: relative;
+        z-index: 1;
+        background: transparent;
+        width: fit-content;
+        min-width: 100%;
+      }
+
+      .sub-content .sap1-archi-content {
+        position: relative;
+        z-index: 1;
+        width: fit-content;
+        display: inline-block;
+      }
+
+      /* Align all panel borders and spacing */
+      .col-lg-7 > div,
+      .col-lg-3 > div {
+        margin-bottom: 12px;
+      }
+
+      .col-lg-7 > div:last-child,
+      .col-lg-3 > div:last-child {
+        margin-bottom: 0;
+      }
+
+      /* Ensure consistent panel heights */
+      .memory-panel,
+      .control-panel,
+      .architecture-container,
+      .control-signals {
+        min-height: fit-content;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Keep panels in their original positions within the container */
+
+      .col-lg-3 {
+        transform: translateX(0cm);
+      }
+      
+      /* BUS column styles from test file */
+      .bus-component {
+        background: #6c757d;
+        width: 300px;
+        height: 710px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        writing-mode: horizontal-tb;
+        font-size: 20px;
+        margin: 0 20px;
+      }
+      .bus-component > div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 25px;
+        writing-mode: horizontal-tb;
+      }
+      
+      .column {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .control-signals-bar {
+        background: #212529;
+        color: #fff;
+        border-radius: 8px;
+        padding: 8px 12px;
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        justify-content: center;
+        white-space: nowrap;
+        margin-top: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        font-size: 12px;
+      }
+      
+      .control-signals-bar span { 
+        background: rgba(255,255,255,0.12); 
+        padding: 2px 6px; 
+        border-radius: 4px; 
+      }
+
+      /* Simple, non-moving background */
+      body { background-color: #0f1115; background-image: none !important; }
+      .modern-header { background: #1b1f27 !important; background-image: none !important; }
+    </style>
+  </head>
+  <body class="ff-def p-0 m-0">
+    <script src="./config.js"></script>
+    <!-- Modern Header -->
+    <div class="modern-header py-3 m-0">
+      <div class="container-fluid">
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="d-flex align-items-center">
+            <i class="bi bi-cpu fs-1 me-3 text-white"></i>
+            <div>
+              <h2 class="p-0 m-0 text-white fw-bold">SAP-1 Modern Emulator</h2>
+              <small class="text-white-50">Simple As Possible Computer Architecture</small>
+            </div>
+          </div>
+          <div class="d-flex align-items-center">
+            <span class="status-indicator status-stopped"></span>
+            <span class="text-white fw-semibold">System Ready</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Single Main Container -->
+    <div class="container-fluid p-3">
+      <div class="main-container modern-card p-3">
+        <div class="row">
+          <!-- Left Panel - Architecture -->
+          <div class="col-lg-7" style="width: fit-content; max-width: none;">
+            <div class="architecture-container">
+              <h4 class="fw-bold text-white mb-4">
+                <i class="bi bi-diagram-3 me-2"></i>SAP-1 Architecture
+              </h4>
+              <div class="sub-content" id="subContent" style="overflow-x: auto">
+                <!-- Direct Architecture Embed -->
+                <div class="sap1-archi-content d-flex justify-content-start">
+                  <div class="col-mem-mngt me-4">
+                      <!-- Program Counter -->
+                      <div class="row my-3 align-items-center">
+                          <div class="col-1 d-flex flex-column align-items-end pe-2">
+                              <small class="text-muted mb-1">C<sub>P</sub></small>
+                              <small class="text-muted">CLK</small>
+                              <small class="text-muted">CLR</small>
+                              <small class="text-muted mt-1">E<sub>P</sub></small>
+                          </div>
+                          <div class="col-8 card card-node bg-dark rounded-0 text-center" data-name="PC" id="divPC" style="height: 150px; width: 250px;">
+                              <div class="fw-bold text-white pt-2">Program Counter</div>
+                              <input class="p-0 form-control rounded-0 mt-3 text-center fs-25 fw-bold highlightable" id="inpPC" type="text" value="0000" readonly>
+                          </div>
+                          <div class="col-2 card direct-card arrow-card rounded-0 align-items-center highlightable arr-PC-BUS">
+                              <span>4<i class="bi bi-arrow-right m-0 p-0"></i></span>
+                          </div>
+                      </div>
+              
+                      <!-- MAR -->
+                      <div class="row mt-3 mb-0 align-items-center">
+                          <div class="col-1 d-flex flex-column align-items-end pe-2">
+                              <small class="text-muted">L'<sub>M</sub></small>
+                              <small class="text-muted mt-1">CLK</small>
+                          </div>
+                          <div class="card card-node bg-dark rounded-0 text-center" data-name="MAR" id="divMAR" style="height: 150px; width: 250px;">
+                              <div class="fw-bold text-white pt-2">MAR</div>
+                              <input class="p-0 form-control rounded-0 mt-3 text-center fs-25 fw-bold highlightable" id="inpMAR" type="text" value="0000" readonly>
+                          </div>
+                          <div class="col-2 p-0" style="width: 60px;">
+                              <div class="mb-1 card direct-card arrow-card rounded-0 align-items-center highlightable arr-BUS-MAR">
+                                  <span><i class="bi bi-arrow-left m-0 p-0"></i>4</span>
+                              </div>
+                          </div>
+                      </div>
+              
+                      <!-- RAM -->
+                      <div class="row mt-0 mb-3 align-items-center">
+                          <div class="col-1 d-flex flex-column align-items-end pe-2">
+                              <small class="text-muted">8<i class="bi bi-arrow-right"></i></small>
+                              <small class="text-muted mt-1">CE'</small>
+                          </div>
+                          <div class="card card-node bg-dark rounded-0 text-center" id="divRAM" style="height: 100px; width: 250px;">
+                              <div class="fw-bold text-white pt-2">RAM</div>
+                              <input class="p-0 form-control rounded-0 mt-3 text-center fs-25 fw-bold highlightable" id="inpRAM" type="text" value="XXXXXXXX" readonly>
+                          </div>
+                          <div class="col-2 card direct-card arrow-card rounded-0 align-items-center highlightable arr-RAM-BUS">
+                              <span>8<i class="bi bi-arrow-right m-0 p-0"></i></span>
+                          </div>
+                      </div>
+              
+                      <!-- Input Register -->
+                      <div class="row mt-3 mb-0 align-items-center">
+                          <div class="col-1 d-flex flex-column align-items-end pe-2">
+                              <small class="text-muted">L<sub>I</sub></small>
+                              <small class="text-muted">CLK</small>
+                              <small class="text-muted">CLR</small>
+                              <small class="text-muted mt-1">E<sub>I</sub></small>
+                          </div>
+                          <div class="card card-node bg-dark rounded-0 text-center" id="divInputReg" style="height: 130px; width: 250px;">
+                              <div class="fw-bold text-white pt-2">Input Register</div>
+                              <input class="p-0 form-control rounded-0 mt-3 text-center fs-25 fw-bold highlightable" id="inpInputReg" type="text" value="XXXXXXXX" readonly>
+                          </div>
+                          <div class="col-2 p-0" style="width: 60px;">
+                              <div class="mb-1 card direct-card arrow-card rounded-0 align-items-center highlightable arr-BUS-InputReg">
+                                  <span><i class="bi bi-arrow-left m-0 p-0"></i>8</span>
+                              </div>
+                              <div class="card direct-card arrow-card rounded-0 align-items-center highlightable arr-InputReg-BUS">
+                                  <span>4<i class="bi bi-arrow-right m-0 p-0"></i></span>
+                              </div>
+                          </div>
+                      </div>
+              
+                      <!-- Control Unit -->
+                      <div class="row my-0 align-items-center">
+                          <div class="col-1 d-flex flex-column align-items-end pe-2">
+                              <small class="text-muted">CLK</small>
+                              <small class="text-muted">CLK</small>
+                              <small class="text-muted">CLR</small>
+                              <small class="text-muted">CLR</small>
+                          </div>
+                          <div class="card card-node bg-dark rounded-0 text-center" id="divCU" style="height: 130px; width: 250px;">
+                              <div class="fw-bold text-white pt-2">Control Unit</div>
+                              <input class="p-0 form-control rounded-0 mt-3 text-center fs-25 fw-bold highlightable" id="inpCU" type="text" value="0000" readonly>
+                          </div>
+                      </div>
+                  </div>
+              
+                  <!-- BUS Column -->
+                  <div class="column col-bus-mngt">
+                      <div class="bus-component">
+                          <div>
+                              <div>BUS</div>
+                              <input class="p-0 form-control rounded-0 mt-2 text-center fs-25 fw-bold highlightable" id="inpBUS" type="text" value="00000000" readonly style="width: 220px;">
+                          </div>
+                      </div>
+                       <div class="control-signals-bar" style="transform: translateX(-225px);">
+                          <span class="span-cp">CP</span><span class="span-ep">EP</span><span class="span-lm">L'M</span><span class="span-ce">CE'</span><span class="span-li">L'I</span><span class="span-ei">E'I</span>
+                          <span class="span-la">LA</span><span class="span-ea">EA</span><span class="span-su">SU</span><span class="span-eu">EU</span><span class="span-lb">L'B</span><span class="span-lo">L'O</span>
+                      </div>
+                      <!-- Control Word (12-bit) moved below signals -->
+                       <div class="control-word d-flex align-items-center justify-content-center mt-3" style="gap: 10px; transform: translateX(-256px);">
+                          <small class="text-white-50">Control Word</small>
+                          <div id="controlWordBits" class="text-dark bg-white px-2 py-1 rounded" style="font-family: 'Roboto Mono', monospace; letter-spacing: 2px; min-width: 220px; text-align: center;">000000000000</div>
+                      </div>
+                  </div>
+              
+                  <!-- Right Column -->
+                  <div class="column">
+                      <div class="card card-node bg-dark rounded-0 text-center" id="divAx" style="height: 130px; width: 250px;">
+                          <div class="fw-bold text-white pt-2">A Register</div>
+                          <input class="p-0 form-control rounded-0 mt-3 text-center fs-25 fw-bold highlightable" id="inpAx" type="text" value="0000" readonly>
+                      </div>
+                      <div class="card direct-card arrow-card rounded-0 align-items-center highlightable arr-Ax-BUS" style="width: 80px; margin: 6px 0;">
+                          <span><i class="bi bi-arrow-left m-0 p-0"></i>8</span>
+                      </div>
+                      <div class="card direct-card arrow-card rounded-0 align-items-center highlightable arr-Ax-ALU" style="width: 80px; margin: 6px 0;">
+                          <span><i class="bi bi-arrow-down m-0 p-0"></i>8</span>
+                      </div>
+                      <div class="card card-node bg-dark rounded-0 text-center" id="divALU" style="height: 130px; width: 250px;">
+                          <div class="fw-bold text-white pt-2">ALU</div>
+                          <input class="p-0 form-control rounded-0 mt-3 text-center fs-25 fw-bold highlightable" id="inpALU" type="text" value="XXXX" readonly>
+                      </div>
+                      <div class="card direct-card arrow-card rounded-0 align-items-center highlightable arr-ALU-BUS" style="width: 80px; margin: 6px 0;">
+                          <span><i class="bi bi-arrow-left m-0 p-0"></i>8</span>
+                      </div>
+                      <div class="card card-node bg-dark rounded-0 text-center" id="divBx" style="height: 130px; width: 250px;">
+                          <div class="fw-bold text-white pt-2">B Register</div>
+                          <input class="p-0 form-control rounded-0 mt-3 text-center fs-25 fw-bold highlightable" id="inpBx" type="text" value="XXXXXXXX" readonly>
+                      </div>
+                      <div class="card direct-card arrow-card rounded-0 align-items-center highlightable arr-Bx-ALU" style="width: 80px; margin: 6px 0;">
+                          <span><i class="bi bi-arrow-up m-0 p-0"></i>8</span>
+                      </div>
+                      <div class="card card-node bg-dark rounded-0 text-center" id="divOut" style="height: 130px; width: 250px; margin-top: 20px;">
+                          <div class="fw-bold text-white pt-2">Output Register</div>
+                          <input class="p-0 form-control rounded-0 mt-3 text-center fs-25 fw-bold highlightable" id="inpOut" type="text" value="XXXXXXXX" readonly>
+                      </div>
+                      <div class="card direct-card arrow-card rounded-0 align-items-center" style="width: 80px; margin: 6px 0;">
+                          <span><i class="bi bi-arrow-down m-0 p-0"></i>8</span>
+                      </div>
+                      <div class="card card-node bg-dark rounded-0 text-center" id="divDisp" style="height: 130px; width: 250px;">
+                          <div class="fw-bold text-white pt-2">Binary Display</div>
+                          <input class="p-0 form-control rounded-0 mt-3 text-center fs-25 fw-bold highlightable" id="inpDisp" type="text" value="XXXX" readonly>
+                      </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Memory Address Tracking Square - Between SAP-1 and Memory -->
+          <div class="col-lg-2 d-flex flex-column justify-content-center align-items-center">
+            <div style="background: white; border: 1px solid #ccc; border-radius: 5px; padding: 8px; width: 200px; height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center; transform: translateY(-20px);">
+              <span class="badge bg-warning" style="font-size: 4rem; font-weight: bold;" id="currentCycleBadge">T0</span>
+            </div>
+            
+            <!-- Information Box - Under the Square -->
+            <div style="background: white; border: 1px solid #ccc; border-radius: 5px; padding: 15px; width: 376px; height: 714px; margin-top: 10px; transform: translateY(-20px); overflow-y: auto;">
+              <h6 class="fw-bold text-dark mb-3" style="font-size: 1rem; text-align: center;">
+              </h6>
+              <div style="font-size: 0.75rem; color: #333; line-height: 1.5;">
+                <div class="mb-4">
+                  <h6 class="fw-bold text-primary mb-3" style="font-size: 0.9rem;">Current Cycle: <span id="currentCycleInfo">T0</span></h6>
+                  <p class="mb-2" id="cycleDescription">Fetch address from PC to MAR</p>
+                  <p class="mb-0" id="cycleDetails">Program Counter → Bus → MAR</p>
+                </div>
+                
+                <hr style="margin: 20px 0; border-color: #ddd;">
+                
+                <!-- Active High Signals Section -->
+                <div class="mb-4" style="transform: translateY(20px);">
+                  <div class="title-container" style="position: relative; height: 30px;">
+                    <h6 class="fw-bold text-success mb-3" style="font-size: 0.8rem; position: absolute; top: 0; left: 0;">Active High Signals</h6>
+                  </div>
+                  <div id="activeHighSignals" style="min-height: 120px; margin-top: 10px;">
+                    <p class="mb-2">• CP: Counter Enable</p>
+                    <p class="mb-2">• EP: Program Counter Enable</p>
+                    <p class="mb-2">• LA: Accumulator Load</p>
+                    <p class="mb-2">• EA: Accumulator Enable</p>
+                    <p class="mb-2">• SU: Subtract Control</p>
+                    <p class="mb-0">• EU: ALU Enable</p>
+                  </div>
+                </div>
+                
+                <hr style="margin: 20px 0; border-color: #ddd;">
+                
+                <!-- Active Low Signals Section -->
+                <div class="mb-4">
+                  <div class="title-container" style="position: relative; height: 30px;">
+                    <h6 class="fw-bold text-danger mb-3" style="font-size: 0.8rem; position: absolute; top: 0; left: 0;">Active Low Signals</h6>
+                  </div>
+                  <div id="activeLowSignals" style="min-height: 120px; margin-top: 10px;">
+                    <p class="mb-2">• LM: Memory Load</p>
+                    <p class="mb-2">• CE: Memory Enable</p>
+                    <p class="mb-2">• LI: Instruction Register Load</p>
+                    <p class="mb-2">• EI: Instruction Register Enable</p>
+                    <p class="mb-2">• LB: B Register Load</p>
+                    <p class="mb-0">• LO: Output Register Load</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel - Memory & Controls -->
+          <div class="col-lg-3">
+            <!-- Memory Panel -->
+            <div class="memory-panel mb-4">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold text-white mb-0">
+                  <i class="bi bi-memory me-2"></i>Memory Management
+                </h4>
+                <button class="btn btn-modern btn-sm" id="btnEditMemory" data-bs-toggle="modal" data-bs-target="#mdEditMemoryForm">
+                  <i class="bi bi-pencil-square me-1"></i>Edit
+                </button>
+              </div>
+              
+              <div class="signal-display mb-3" id="lblSignal">NoOp</div>
+              
+                <div class="row">
+                  <!-- Opcode Configuration Table -->
+                  <div class="col-md-6">
+                    <div class="table-responsive">
+                      <table class="table table-modern table-bordered table-sm">
+                        <thead>
+                          <tr>
+                            <th>Instruction</th>
+                            <th>Binary Code</th>
+                            <th>Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr>
+                            <td><strong>LDA</strong></td>
+                            <td><input type="text" class="form-control form-control-modern opcode-binary-input" id="inpLDA_standalone" maxlength="4" placeholder="0000" style="width: 80px; display: inline-block;"></td>
+                            <td><button class="btn btn-modern btn-sm btn-save-opcode" data-opcode="LDA" data-input="inpLDA_standalone"><i class="bi bi-floppy"></i></button></td>
+                          </tr>
+                          <tr>
+                            <td><strong>ADD</strong></td>
+                            <td><input type="text" class="form-control form-control-modern opcode-binary-input" id="inpADD_standalone" maxlength="4" placeholder="0001" style="width: 80px; display: inline-block;"></td>
+                            <td><button class="btn btn-modern btn-sm btn-save-opcode" data-opcode="ADD" data-input="inpADD_standalone"><i class="bi bi-floppy"></i></button></td>
+                          </tr>
+                          <tr>
+                            <td><strong>SUB</strong></td>
+                            <td><input type="text" class="form-control form-control-modern opcode-binary-input" id="inpSUB_standalone" maxlength="4" placeholder="0010" style="width: 80px; display: inline-block;"></td>
+                            <td><button class="btn btn-modern btn-sm btn-save-opcode" data-opcode="SUB" data-input="inpSUB_standalone"><i class="bi bi-floppy"></i></button></td>
+                          </tr>
+                          <tr>
+                            <td><strong>OUT</strong></td>
+                            <td><input type="text" class="form-control form-control-modern opcode-binary-input" id="inpOUT_standalone" maxlength="4" placeholder="1110" style="width: 80px; display: inline-block;"></td>
+                            <td><button class="btn btn-modern btn-sm btn-save-opcode" data-opcode="OUT" data-input="inpOUT_standalone"><i class="bi bi-floppy"></i></button></td>
+                          </tr>
+                          <tr>
+                            <td><strong>HLT</strong></td>
+                            <td><input type="text" class="form-control form-control-modern opcode-binary-input" id="inpHLT_standalone" maxlength="4" placeholder="1111" style="width: 80px; display: inline-block;"></td>
+                            <td><button class="btn btn-modern btn-sm btn-save-opcode" data-opcode="HLT" data-input="inpHLT_standalone"><i class="bi bi-floppy"></i></button></td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    
+                    <!-- Execution Controls - Under Opcode Configuration -->
+                    <div class="mt-3" style="padding: 20px; transform: translateY(-20px);">
+                      <div class="row g-4">
+                        <div class="col-12">
+                          <button class="btn btn-modern w-100 d-none" id="btnPrev" onclick="fnExecutePrevious()" style="padding: 10px 15px; font-size: 14px;">
+                            <i class="bi bi-chevron-double-left me-1"></i>Previous
+                          </button>
+                        </div>
+                        <div class="col-12">
+                          <button class="btn btn-modern w-100" id="btnNext" onclick="fnExecuteNext()" style="padding: 10px 15px; font-size: 14px;">
+                            <i class="bi bi-chevron-double-right me-1"></i>Next
+                          </button>
+                        </div>
+                        <div class="col-12">
+                          <button class="btn btn-danger-modern w-100" id="btnStop" onclick="fnExecuteStop()" style="padding: 10px 15px; font-size: 14px;">
+                            <i class="bi bi-square-fill me-1"></i>Stop
+                          </button>
+                        </div>
+                        <div class="col-12">
+                          <button class="btn btn-success-modern w-100" id="btnAuto" onclick="fnExecuteAutoPlay()" style="padding: 10px 15px; font-size: 14px;">
+                            <i class="bi bi-caret-right-fill me-1"></i>Auto Play
+                          </button>
+                        </div>
+                        <div class="col-12">
+                          <button class="btn btn-warning-modern w-100" id="btnReset" onclick="fnExecuteReset()" style="padding: 10px 15px; font-size: 14px;">
+                            <i class="bi bi-arrow-repeat me-1"></i>Reset System
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Memory Table -->
+                  <div class="col-md-6">
+                    <div class="table-responsive">
+                      <table class="table table-modern table-bordered" id="memoryTable">
+                        <thead>
+                          <tr>
+                            <th>Address</th>
+                            <th>Instruction (8-bit)</th>
+                          </tr>
+                        </thead>
+                        <tbody id="memoryTableBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+            </div>
+
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modern Modal -->
+    <div class="modal fade modal-modern" id="mdEditMemoryForm" tabindex="-1" aria-labelledby="mdEditMemoryForm" data-bs-backdrop="static">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold text-white" id="mdEditMemoryFormLabel">
+              <i class="bi bi-memory me-2"></i>Memory Management
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-4">
+                  <label class="fw-bold fs-5 text-white mb-2">Upload Program File:</label>
+                  <input id="inpTextFile" type="file" class="form-control form-control-modern" accept=".txt">
+                </div>
+                
+                
+              </div>
+              
+              <div class="col-md-6">
+                <div class="mb-4">
+                  <label class="fw-bold fs-5 text-white mb-2">Memory Contents:</label>
+                  <div class="table-responsive">
+                    <table class="table table-modern table-bordered" id="tmpMemoryTable">
+                      <thead>
+                        <tr>
+                          <th>Address</th>
+                          <th>Instruction (8-bit)</th>
+                        </tr>
+                      </thead>
+                      <tbody id="temporaryMemoryTableBody">
+                        <tr>
+                          <td contenteditable="true" class="tdAddress form-control-modern"></td>
+                          <td contenteditable="true" class="tdInstruction editable-instruction form-control-modern"></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-modern" id="btnUpdateMemory">
+              <i class="bi bi-floppy me-2"></i>Update Memory
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="floating-action">
+      <button class="btn btn-modern rounded-circle" data-bs-toggle="modal" data-bs-target="#mdEditMemoryForm" title="Quick Memory Edit">
+        <i class="bi bi-memory fs-4"></i>
+      </button>
+    </div>
+
+    <!-- Standalone Opcode Configuration Script -->
+    <script>
+      $(document).ready(function() {
+        // Load current opcode values into standalone inputs
+        function loadStandaloneOpcodeValues() {
+          Object.keys(opcodeObj).forEach(opcode => {
+            $(`#inp${opcode}_standalone`).val(opcodeObj[opcode]);
+          });
+        }
+
+        // Save standalone opcode values
+        $(".btn-save-opcode[data-input]").on('click', function (e) {
+          e.preventDefault();
+          let selectedOpcode = $(this).data("opcode");
+          let inputId = $(this).data("input");
+          let inputOpcode = $(`#${inputId}`).val();
+
+          if (!/^[01]+$/.test(inputOpcode)) {
+            alert("Opcode must be a binary value.");
+            return;
+          }
+
+          if (inputOpcode.length < 4) {
+              inputOpcode = inputOpcode.padStart(4, "0");
+              $(`#${inputId}`).val(inputOpcode);
+          }
+
+          opcodeObj[selectedOpcode] = inputOpcode;
+          
+          // Update modal inputs as well
+          $(`#inp${selectedOpcode}`).val(inputOpcode);
+          
+          alert(`Saved ${selectedOpcode} = ${inputOpcode}`);
+        });
+
+        // Load values on page load
+        loadStandaloneOpcodeValues();
+        
+        // Update standalone inputs when modal values change
+        $('#mdEditMemoryForm').on('hidden.bs.modal', function () {
+          loadStandaloneOpcodeValues();
+        });
+        
+        // Make the square box functional - update cycle display
+        function updateSquareBox() {
+          // Get the current cycle from the global tCycle variable
+          if (typeof tCycle !== 'undefined') {
+            let currentCycle = 'T0';
+            if (tCycle >= 0 && tCycle <= 5) {
+              currentCycle = `T${tCycle}`;
+            } else if (tCycle === -1) {
+              currentCycle = 'T0'; // Default to T0 when not started
+            }
+            
+            // Update the square box
+            $('#currentCycleBadge').text(currentCycle);
+            
+            // Update the information box with cycle-specific details
+            updateCycleInformation(currentCycle);
+          }
+        }
+        
+        // Update cycle information based on current cycle
+        function updateCycleInformation(cycle) {
+          const cycleData = {
+            'T0': {
+              description: 'Fetch address from PC to MAR',
+              details: 'Program Counter → Bus → MAR',
+              components: ['Program Counter (PC)', 'Memory Address Register (MAR)', 'Data Bus'],
+              activeHigh: ['CP', 'EP'],
+              activeLow: ['LM']
+            },
+            'T1': {
+              description: 'Fetch instruction from RAM',
+              details: 'RAM → Bus → Input Register',
+              components: ['RAM', 'Input Register', 'Data Bus'],
+              activeHigh: [],
+              activeLow: ['CE', 'LI']
+            },
+            'T2': {
+              description: 'Decode instruction',
+              details: 'Input Register → Control Unit',
+              components: ['Input Register', 'Control Unit (CU)'],
+              activeHigh: ['EI'],
+              activeLow: []
+            },
+            'T3': {
+              description: 'Execute instruction - Load address',
+              details: 'Input Register → Bus → MAR',
+              components: ['Input Register', 'Data Bus', 'MAR'],
+              activeHigh: ['EI'],
+              activeLow: ['LM']
+            },
+            'T4': {
+              description: 'Execute instruction - Process data',
+              details: 'RAM → Bus → A/B Register or ALU',
+              components: ['RAM', 'Data Bus', 'A/B Register', 'ALU'],
+              activeHigh: ['LA', 'EA', 'SU', 'EU'],
+              activeLow: ['CE', 'LB']
+            },
+            'T5': {
+              description: 'Output result',
+              details: 'A Register → Bus → Output → Display',
+              components: ['A Register', 'Data Bus', 'Output Register', 'Binary Display'],
+              activeHigh: ['EA'],
+              activeLow: ['LO']
+            }
+          };
+          
+          const data = cycleData[cycle] || cycleData['T0'];
+          
+          // Update cycle info
+          $('#currentCycleInfo').text(cycle);
+          $('#cycleDescription').text(data.description);
+          $('#cycleDetails').text(data.details);
+          
+          
+          // Clear previous signal highlights
+          $('.span-cp, .span-ep, .span-lm, .span-ce, .span-li, .span-ei, .span-la, .span-ea, .span-su, .span-eu, .span-lb, .span-lo').removeClass('bg-highlight');
+          
+          // Highlight active signals
+          data.activeHigh.forEach(signal => {
+            $(`.span-${signal.toLowerCase()}`).addClass('bg-highlight');
+          });
+          data.activeLow.forEach(signal => {
+            $(`.span-${signal.toLowerCase()}`).addClass('bg-highlight');
+          });
+          
+          // Update active high and low panels
+          $('#activeHighSignals').html(data.activeHigh.map(signal => `<p class="mb-2">• ${signal}</p>`).join(''));
+          $('#activeLowSignals').html(data.activeLow.map(signal => `<p class="mb-2">• ${signal}</p>`).join(''));
+
+          // Build 12-bit control word (1 = asserted, active-low also 1 when asserted)
+          const order = ['CP','EP','LM','CE','LI','EI','LA','EA','SU','EU','LB','LO'];
+          const set = new Set([...data.activeHigh, ...data.activeLow].map(s => s.replace("'","")));
+          const bits = order.map(k => set.has(k) ? '1' : '0').join('');
+          $('#controlWordBits').text(bits);
+        }
+        
+        // Hook into the existing SAP-1 functions
+        function hookIntoSAP1Functions() {
+          // Override fnExecuteNext to update our display
+          if (typeof fnExecuteNext === 'function') {
+            const originalFnExecuteNext = fnExecuteNext;
+            fnExecuteNext = function() {
+              originalFnExecuteNext();
+              setTimeout(updateSquareBox, 50); // Small delay to ensure tCycle is updated
+            };
+          }
+          
+          // Override fnExecuteAutoPlay to update our display
+          if (typeof fnExecuteAutoPlay === 'function') {
+            const originalFnExecuteAutoPlay = fnExecuteAutoPlay;
+            fnExecuteAutoPlay = function() {
+              originalFnExecuteAutoPlay();
+              setTimeout(updateSquareBox, 50);
+            };
+          }
+          
+          // Override fnExecuteReset to update our display
+          if (typeof fnExecuteReset === 'function') {
+            const originalFnExecuteReset = fnExecuteReset;
+            fnExecuteReset = function() {
+              originalFnExecuteReset();
+              setTimeout(updateSquareBox, 50);
+            };
+          }
+        }
+        
+        // Initialize the functional square box
+        setTimeout(function() {
+          hookIntoSAP1Functions();
+          updateSquareBox(); // Initial update
+          
+          // Also update periodically to catch any changes
+          setInterval(updateSquareBox, 200);
+        }, 1000); // Wait for SAP-1 scripts to load
+      });
+    </script>
+  </body>
+</html>

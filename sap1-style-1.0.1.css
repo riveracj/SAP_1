@@ -1,0 +1,190 @@
+/* SAP-1 Simulator Styles */
+/* Main layout and global styles */
+
+body, html {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #f4f4f4;
+}
+
+h1 {
+  text-align: center;
+}
+.header {
+  position: fixed;
+  width: 100%; 
+  z-index: 1050;
+}
+.sidebar {
+  margin-top: 64px;
+  background-color: #ffffff;
+  position: fixed;
+  height: 100%;
+  width: 400px;
+}
+.logo-hover-group:hover .logo-hover-card {
+  display: block !important;
+}
+.sidebar-header {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 70px;
+}
+
+.sidebar-footer {
+  height: 85px;
+  position: fixed;
+  width: 400px;
+  z-index: 1050;
+  bottom: 0;
+}
+.main-footer {
+  height: 40px;
+  position: fixed;
+  width: calc(100% - 400px);
+  z-index: 1050;
+  bottom: 0;
+}
+.column-footer {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: 10px;
+  margin-bottom: 100px;
+}
+
+.main-content {
+  margin-top: 48px;
+  margin-left: 400px !important;
+  height: 100%;
+  overflow-y: hidden;
+  margin: 0 1em 1em 1em;
+}
+.sap1-archi-content {
+  position: fixed;
+  height: 100%;
+  overflow-y: auto; 
+  width: calc(100% - 400px);
+}
+.bs-panel{
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+.bs-panel2{
+  box-shadow: 50px 10px 50px rgba(0,0,0,0.3);
+}
+
+.bs-1{
+  box-shadow: rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgb(209, 213, 219) 0px 0px 0px 1px inset;
+}
+.bs-2{
+  box-shadow: rgba(14, 30, 37, 0.12) 0px 2px 4px 0px, rgba(14, 30, 37, 0.32) 0px 2px 16px 0px;
+}
+.bs-3{
+  box-shadow: rgba(0, 0, 0, 0.4) 0px 2px 4px, rgba(0, 0, 0, 0.3) 0px 7px 13px -3px, rgba(0, 0, 0, 0.2) 0px -3px 0px inset;
+}
+
+.card-node {
+  box-shadow: 0 0 50px rgba(0,0,0,0.1);
+  color: #f4f4f4;
+  font-weight: 500;
+  font-size: 18px;
+}
+.direct-card {
+  box-shadow: 0 0 50px rgba(0,0,0,0.1);
+  height: 30px;
+  width:  60px;
+  font-weight: 500;
+  font-size: 18px;
+}
+
+td.invalid-instruction {
+  background-color: #ffcccc;
+  color: red;
+}
+
+td.bg-selected {
+    background-color: #cacaca;
+    font-weight: 700;
+}
+td.bg-secondary-selected {
+    background-color: #cacaca;
+    font-weight: 700;
+}
+
+/* Highlighting styles for active components and signals */
+.bg-highlight {
+  background-color: #fbbf24 !important;
+  font-weight: 700;
+  color: black !important;
+}
+
+/* Pulse highlight for transient emphasis */
+.pulse-highlight {
+  position: relative;
+  /* Simplified: remove animation to avoid layout/paint cost in hot paths */
+  animation: none;
+  box-shadow: 0 0 8px 2px rgba(251, 191, 36, 0.6);
+}
+
+@keyframes pulseGlow {
+  0% { box-shadow: 0 0 0px 0 rgba(251, 191, 36, 0.6); }
+  50% { box-shadow: 0 0 12px 4px rgba(251, 191, 36, 0.85); }
+  100% { box-shadow: 0 0 0px 0 rgba(251, 191, 36, 0.6); }
+}
+
+/* SAP-1 component highlighting during timing cycles */
+#divPC.bg-highlight,
+#divMAR.bg-highlight,
+#divROM.bg-highlight,
+#divIR.bg-highlight,
+#divCU.bg-highlight,
+#divBUS.bg-highlight,
+#divAx.bg-highlight,
+#divALU.bg-highlight,
+#divBx.bg-highlight,
+#divOut.bg-highlight {
+  background-color: #fbbf24 !important;
+  color: #000 !important;
+}
+
+.bg-trans {
+   background-color: transparent;
+}
+
+
+
+.arrow-card {
+  background-color: #fff;
+}
+/* TABLE STYLES */
+
+table {
+  width: 100%;
+  margin-top: 5px;
+}
+
+th {
+  text-align: center;
+  border: 1px solid #ccc;
+}
+
+td {
+  padding: 7px !important;
+  text-align: center;
+  border: 1px solid #ccc;
+}
+
+/*swal2*/
+.swal2-title {
+    padding: 0 !important;
+    font-size: 16px !important;
+}
+
+.swal2-confirm {
+    background-color: darkslategrey !important;
+}
+/*swal2 end*/
